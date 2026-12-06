@@ -1,0 +1,15 @@
+# Stablecoin Payout Reconciler
+
+Compare an expected Base USDC payout ledger with transaction receipt logs supplied by the caller. The service reports matches and exceptions but does not fetch blockchain data itself, confirm finality, or move funds.
+
+## Payment methods
+
+Automated comparisons use x402 V2 at `/v1/reconcile` and cost 0.04 USDC on Base. `/payments` lists other ways to arrange payment: ETH/EVM transfer, Bitcoin, PayPal, and Interac e-Transfer. Manual transfers require an agreed chain, asset, and amount before payment and are reviewed separately from API calls.
+
+Stripe checkout is not configured. Connect the SaladFinder Stripe account and add the appropriate secret before offering Stripe checkout.
+
+## Local development
+
+Install with `npm ci`, run `npm test`, and build with `npm run build`. Configure `PAY_TO` and the facilitator before deploying with Wrangler.
+
+The worker source was reconstructed from the deployed Worker source map before this maintenance change. The original deployment had no matching local checkout or GitHub repository.

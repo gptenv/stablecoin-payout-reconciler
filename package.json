@@ -1,0 +1,19 @@
+{
+  "name": "stablecoin-payout-reconciler",
+  "version": "1.0.1",
+  "private": false,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "wrangler deploy --dry-run --outdir dist"
+  },
+  "dependencies": {
+    "@x402/core": "2.30.0",
+    "@x402/evm": "2.30.0",
+    "@x402/extensions": "2.30.0",
+    "@x402/hono": "2.30.0",
+    "hono": "4.13.23",
+    "zod": "4.6.6"
+  },
+  "devDependencies": { "wrangler": "4.171.0" }
+}
