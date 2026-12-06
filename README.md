@@ -10,6 +10,12 @@ Automated comparisons use x402 V2 at `/v1/reconcile` and cost 0.04 USDC on Base.
 
 Stripe checkout is not configured. Connect the SaladFinder Stripe account and add the appropriate secret before offering Stripe checkout.
 
+## Stripe checkout API
+
+`POST /v1/stripe-checkout` accepts the same JSON input as the paid x402 endpoint and creates a CAD $0.50 Stripe Checkout Session. After Checkout, submit the exact same input and the returned session ID to `POST /v1/stripe-result`. The report is returned only after Stripe confirms the session is paid, complete, CAD $0.50, and bound to the same input hash. Inputs are not stored.
+
+Set the SaladFinder `STRIPE_SECRET_KEY` Worker secret with `npx wrangler secret put STRIPE_SECRET_KEY` before enabling Checkout. This Stripe connection still requires reauthentication; without the secret, Checkout returns HTTP 503.
+
 ## Local development
 
 Install with `npm ci`, run `npm test`, and build with `npm run build`. Configure `PAY_TO` and the facilitator before deploying with Wrangler.

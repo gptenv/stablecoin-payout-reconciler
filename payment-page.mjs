@@ -21,7 +21,7 @@ export function buildPaymentPage({ name, price }) {
     <li>Bitcoin: <code>bc1q7x4n86m5u8lkekzlqjwqnx2fdjdzm0elgwuud5</code>. Confirm the amount first.</li>
     <li>Interac e-Transfer or PayPal: <a href="mailto:jeremy@jeremycarter.ca">jeremy@jeremycarter.ca</a>.</li>
   </ul>
-  <p>Stripe checkout is not configured for this service yet. Email to arrange an alternate payment method.</p>
+  <p>Stripe Checkout API is available at <code>/v1/stripe-checkout</code> and costs CAD $0.50 per report. It is inactive until the SaladFinder Stripe secret is configured. Manual transfers require coordination by email.</p>
 </main>
 </html>`;
 }

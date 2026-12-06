@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { comparisonOutputs } from './mcp-output-schemas.mjs';
 import { registerSearchDiscovery } from './search-discovery.mjs';
 import { buildPaymentPage } from './payment-page.mjs';
+import { createStripeCheckoutSession, retrieveStripePaidReport } from './stripe-payment.mjs';
 
 const network = 'eip155:8453';
 const baseUsdc = '0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913';
@@ -179,14 +180,19 @@ Support: jeremy@jeremycarter.ca
       'x-guidance': `Start with the free example at /example. POST its request as JSON to ${path}. An unsigned request quotes ${price} USDC on Base. ${privacy}`,
     },
     components: { schemas: { ComparisonResult: openapiOutput } },
-    paths: { [path]: { post: { operationId, summary: description,
-      'x-payment-info': { protocols: [{ x402: {} }], price: { mode: 'fixed', currency: 'USD', amount: price } },
-      requestBody: { required: true, content: {
-      'application/json': { schema, example },
-    }}, responses: { 200: { description: 'Reconciliation result', content: {
-      'application/json': { schema: { $ref: '#/components/schemas/ComparisonResult' }, example: exampleResult },
-    } }, 400: { description: 'Invalid input' },
-      402: { description: `Requires an x402 exact payment of ${price} USDC on Base` } } } } },
+    paths: {
+      [path]: { post: { operationId, summary: description,
+        'x-payment-info': { protocols: [{ x402: {} }], price: { mode: 'fixed', currency: 'USD', amount: price } },
+        requestBody: { required: true, content: { 'application/json': { schema, example } } },
+        responses: {
+          200: { description: 'Reconciliation result', content: { 'application/json': { schema: { $ref: '#/components/schemas/ComparisonResult' }, example: exampleResult } } },
+          400: { description: 'Invalid input' },
+          402: { description: `Requires an x402 exact payment of ${price} USDC on Base` },
+        },
+      } },
+      '/v1/stripe-checkout': { post: { summary: 'Create a CAD $0.50 Stripe Checkout session for this report input', responses: { 200: { description: 'Stripe Checkout session created' }, 503: { description: 'Stripe is not configured' } } } },
+      '/v1/stripe-result': { post: { summary: 'Return the report after Stripe confirms payment for the same input', responses: { 200: { description: 'Paid report' }, 402: { description: 'Payment incomplete or input mismatch' }, 503: { description: 'Stripe is not configured' } } } },
+    },
   }));
 
   app.get(path, c => {
@@ -284,6 +290,36 @@ Support: jeremy@jeremycarter.ca
     c.set('answered', true);
     return c.json(result);
   });
+
+  app.use('/v1/*', bodyLimit({ maxSize: 262144 }));
+  app.use('/v1/*', cors({ allowMethods: ['POST'], allowHeaders: ['Content-Type'] }));
+  app.post('/v1/stripe-checkout', async c => {
+    let input;
+    try { input = await c.req.json(); run(input); }
+    catch (error) { return c.json({ error: error.message }, 400); }
+    try {
+      const checkout = await createStripeCheckoutSession({ input, origin: new URL(c.req.url).origin, secretKey: c.env.STRIPE_SECRET_KEY, productName: name });
+      return c.json(checkout);
+    } catch (error) {
+      const status = /Stripe is not configured/.test(error.message) ? 503 : 502;
+      return c.json({ error: error.message }, status);
+    }
+  });
+  app.post('/v1/stripe-result', async c => {
+    let body;
+    try { body = await c.req.json(); }
+    catch { return c.json({ error: 'Expected JSON input.' }, 400); }
+    try {
+      const result = await retrieveStripePaidReport({ input: body.input, sessionId: body.session_id, secretKey: c.env.STRIPE_SECRET_KEY, productName: name, run });
+      return c.json({ payment_verified: true, provider: 'stripe', result });
+    } catch (error) {
+      const status = /Stripe is not configured/.test(error.message) ? 503
+        : /Payment is incomplete/.test(error.message) ? 402
+          : /Invalid checkout session/.test(error.message) ? 400 : 502;
+      return c.json({ payment_verified: false, error: error.message }, status);
+    }
+  });
+  app.get('/stripe/return', c => c.html('<!doctype html><meta charset="utf-8"><title>Checkout complete</title><main><h1>Checkout complete</h1><p>Resubmit the same report input and this session ID to <code>POST /v1/stripe-result</code>. The service does not store submitted data.</p></main>'));
 
   return app;
 }
