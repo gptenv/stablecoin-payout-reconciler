@@ -1,5 +1,7 @@
 # Stablecoin Payout Reconciler
 
+[![x402 Doctor trust](https://x402-doctor.fizzl.eu/badge.svg?url=https%3A%2F%2Fstablecoin-payout-reconciler.defcronyke.workers.dev%2Fv1%2Freconcile)](https://x402-doctor.fizzl.eu/trust?url=https%3A%2F%2Fstablecoin-payout-reconciler.defcronyke.workers.dev%2Fv1%2Freconcile)
+
 Compare an expected Base USDC payout ledger with transaction receipt logs supplied by the caller. The service reports matches and exceptions but does not fetch blockchain data itself, confirm finality, or move funds.
 
 ## Payment methods
