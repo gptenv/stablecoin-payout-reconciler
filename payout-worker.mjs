@@ -1,3 +1,4 @@
+import { registerReconcilerMcp } from './reconciler-mcp.mjs';
 import { createProductWorker } from './product-worker.mjs';
 import { example, reconcilePayouts } from './payout.mjs';
 import prepareLedger from './prepare-payout-ledger.mjs';
@@ -102,5 +103,7 @@ app.get('/team-review', c => c.html(`<!doctype html>
   <p>The separate <a href="https://wurk.fun/store/80dbf69a-be8b-4309-9dcf-86173458c168">WURK listing</a> shows a US$1,000 price including the platform fee. Confirm the payment amount on the checkout screen. WURK releases the seller payment after buyer approval.</p>
 </main>
 </html>`));
+
+registerReconcilerMcp(app);
 
 export default app;

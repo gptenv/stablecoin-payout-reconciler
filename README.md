@@ -27,6 +27,17 @@ To purchase a report, use an x402 V2 client funded with USDC on Base and submit 
 
 [OpenAPI specification](https://stablecoin-payout-reconciler.defcronyke.workers.dev/openapi.json) · [Payment options](https://stablecoin-payout-reconciler.defcronyke.workers.dev/payments)
 
+## MCP discovery
+
+Connect a Streamable HTTP MCP client to
+`https://gptenv-x402-catalog.defcronyke.workers.dev/reconciler/mcp`.
+The read-only tools `get_reconciliation_offer` and
+`get_reconciliation_example` return purchase instructions and a synthetic
+worked example. Custom reconciliation calls use the paid HTTP endpoint.
+
+The hosted MCP adapter runs in the [x402 catalog](https://github.com/gptenv/x402-services).
+The adapter in this repository can also be registered on the standalone Worker.
+
 ## Payment methods
 
 Automated comparisons use x402 V2 at `/v1/reconcile` and cost 0.04 USDC on Base. `/payments` lists other ways to arrange payment: ETH/EVM transfer, Bitcoin, PayPal, and Interac e-Transfer. Manual transfers require an agreed chain, asset, and amount before payment and are reviewed separately from API calls.

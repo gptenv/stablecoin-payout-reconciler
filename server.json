@@ -1,0 +1,17 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.gptenv/stablecoin-payout-reconciler",
+  "title": "Stablecoin Payout Reconciler",
+  "description": "Inspect Base USDC payout reconciliation examples and paid API purchase instructions.",
+  "version": "1.1.0",
+  "repository": {
+    "url": "https://github.com/gptenv/stablecoin-payout-reconciler",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://gptenv-x402-catalog.defcronyke.workers.dev/reconciler/mcp"
+    }
+  ]
+}
