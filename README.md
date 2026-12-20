@@ -4,6 +4,29 @@
 
 Compare an expected Base USDC payout ledger with transaction receipt logs supplied by the caller. The service reports matches and exceptions but does not fetch blockchain data itself, confirm finality, or move funds.
 
+## Try the hosted service
+
+The [free example](https://stablecoin-payout-reconciler.defcronyke.workers.dev/example) returns a request and its expected result. Inspect it before paying.
+
+```bash
+curl -fsS https://stablecoin-payout-reconciler.defcronyke.workers.dev/example > example.json
+jq '.request' example.json > request.json
+jq '.result' example.json
+```
+
+Replace the example data with your expected payouts and Base transaction receipts to prepare your own request. Each expected payout needs a unique reference, transaction hash, recipient, and positive integer amount in USDC micro-units. Supply the receipt status and logs for each transaction. The service compares supplied evidence and does not independently verify chain finality.
+
+An unsigned request to the paid route returns the x402 payment requirements. This command does not include payment credentials.
+
+```bash
+curl -i https://stablecoin-payout-reconciler.defcronyke.workers.dev/v1/reconcile \
+  -H 'Content-Type: application/json' --data-binary @request.json
+```
+
+To purchase a report, use an x402 V2 client funded with USDC on Base and submit the same JSON to that route. The configured price is 0.04 USDC per call. Review the quoted recipient and amount in your client before authorizing payment. Receipt data is supplied by the caller.
+
+[OpenAPI specification](https://stablecoin-payout-reconciler.defcronyke.workers.dev/openapi.json) · [Payment options](https://stablecoin-payout-reconciler.defcronyke.workers.dev/payments)
+
 ## Payment methods
 
 Automated comparisons use x402 V2 at `/v1/reconcile` and cost 0.04 USDC on Base. `/payments` lists other ways to arrange payment: ETH/EVM transfer, Bitcoin, PayPal, and Interac e-Transfer. Manual transfers require an agreed chain, asset, and amount before payment and are reviewed separately from API calls.
